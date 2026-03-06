@@ -34,10 +34,13 @@ public class SearchServlet extends HttpServlet {
    * By calling doPost, this allows search results to be bookmarked and refreshed
    * (since many browsers default to GET for URL-based navigation).
    *
-   * @param request  the HttpServletRequest object that contains the request the client has made of the servlet
-   * @param response the HttpServletResponse object that contains the response the servlet sends to the client
+   * @param request  the HttpServletRequest object that contains the request the
+   *                 client has made of the servlet
+   * @param response the HttpServletResponse object that contains the response the
+   *                 servlet sends to the client
    * @throws ServletException if the request for the GET could not be handled
-   * @throws IOException      if an input or output error is detected when the servlet handles the GET request
+   * @throws IOException      if an input or output error is detected when the
+   *                          servlet handles the GET request
    */
   protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
     doPost(request, response);
@@ -47,10 +50,13 @@ public class SearchServlet extends HttpServlet {
    * Handles HTTP POST requests.
    * This is where the core search logic resides.
    *
-   * @param request  the HttpServletRequest object that contains the request the client has made of the servlet
-   * @param response the HttpServletResponse object that contains the response the servlet sends to the client
+   * @param request  the HttpServletRequest object that contains the request the
+   *                 client has made of the servlet
+   * @param response the HttpServletResponse object that contains the response the
+   *                 servlet sends to the client
    * @throws ServletException if the request for the POST could not be handled
-   * @throws IOException      if an input or output error is detected when the servlet handles the POST request
+   * @throws IOException      if an input or output error is detected when the
+   *                          servlet handles the POST request
    */
   protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
     // 1. Retrieve request parameters.
@@ -65,7 +71,8 @@ public class SearchServlet extends HttpServlet {
       // The Model handles the actual data processing and search logic.
       Model model = ModelFactory.getModel();
 
-      // 3. Dispatch operation and place data into request attributes for JSP rendering.
+      // 3. Dispatch operation and place data into request attributes for JSP
+      // rendering.
       List<String> columnNames = model.getColumnNames();
       request.setAttribute("columnNames", columnNames);
       request.setAttribute("operation", operation);
@@ -77,12 +84,27 @@ public class SearchServlet extends HttpServlet {
           oldestResult.add(oldestPerson);
         }
         request.setAttribute("results", oldestResult);
-      } else if ("countByPlace".equalsIgnoreCase(operation)) {
+      } else if ("youngest".equalsIgnoreCase(operation)) {
+        ArrayList<ArrayList<String>> youngestResult = new ArrayList<>();
+        ArrayList<String> youngestPerson = model.findYoungestPerson();
+        if (!youngestPerson.isEmpty()) {
+          youngestResult.add(youngestPerson);
+        }
+        request.setAttribute("results", youngestResult);
+      } else if ("countByCity".equalsIgnoreCase(operation)) {
         if (searchString == null || searchString.trim().isEmpty()) {
-          request.setAttribute("errorMessage", "Please enter a city for Count By Place.");
+          request.setAttribute("errorMessage", "Please enter a city for Count By City.");
         } else {
           int count = model.countPeopleByCity(searchString);
           request.setAttribute("resultMessage", "People living in " + searchString + ": " + count);
+          request.setAttribute("results", new ArrayList<ArrayList<String>>());
+        }
+      } else if ("countByState".equalsIgnoreCase(operation)) {
+        if (searchString == null || searchString.trim().isEmpty()) {
+          request.setAttribute("errorMessage", "Please enter a state for Count By State.");
+        } else {
+          int count = model.countPeopleByState(searchString);
+          request.setAttribute("resultMessage", "People living in state " + searchString + ": " + count);
           request.setAttribute("results", new ArrayList<ArrayList<String>>());
         }
       } else {
@@ -95,14 +117,16 @@ public class SearchServlet extends HttpServlet {
       }
 
       // 5. Forward the request to the JSP page for display.
-      // RequestDispatcher.forward() is used to send the request/response objects to another resource (JSP).
+      // RequestDispatcher.forward() is used to send the request/response objects to
+      // another resource (JSP).
       ServletContext context = getServletContext();
       RequestDispatcher dispatch = context.getRequestDispatcher("/searchResult.jsp");
       dispatch.forward(request, response);
 
     } catch (IOException e) {
       // 6. Exception Handling.
-      // If there is an issue loading the model or data, log the error and forward to a dedicated error page.
+      // If there is an issue loading the model or data, log the error and forward to
+      // a dedicated error page.
       request.setAttribute("errorMessage", "Error loading data: " + e.getMessage());
       ServletContext context = getServletContext();
       RequestDispatcher dispatch = context.getRequestDispatcher("/error.jsp");

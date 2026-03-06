@@ -5,6 +5,21 @@ import java.util.List;
 
 public class DataFrame {
     private List<Column> columns = new ArrayList<>();
+    final static private int BIRTHDATE_COLUMN_INDEX = 1; 
+    final static private int CITY_COLUMN_INDEX = 17;
+    final static private int STATE_COLUMN_INDEX = 18;
+
+    public int getBirthDateColumnIndex() {
+        return BIRTHDATE_COLUMN_INDEX;
+    }
+
+    public int getCityColumnIndex() {
+        return CITY_COLUMN_INDEX;
+    }
+
+    public int getStateColumnIndex() {
+        return STATE_COLUMN_INDEX;
+    }
 
     public List<Column> getColumns() {
         return columns;
