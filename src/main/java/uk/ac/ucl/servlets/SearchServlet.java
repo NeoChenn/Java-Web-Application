@@ -11,6 +11,7 @@ import uk.ac.ucl.model.Model;
 import uk.ac.ucl.model.ModelFactory;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -52,24 +53,45 @@ public class SearchServlet extends HttpServlet {
    * @throws IOException      if an input or output error is detected when the servlet handles the POST request
    */
   protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-    // 1. Retrieve the search term from the request parameter.
-    // The "searchstring" parameter name matches the 'name' attribute of the input field in search.html.
+    // 1. Retrieve request parameters.
     String searchString = request.getParameter("searchstring");
+    String operation = request.getParameter("operation");
+    if (operation == null || operation.isBlank()) {
+      operation = "search";
+    }
 
     try {
       // 2. Get the singleton instance of the Model.
       // The Model handles the actual data processing and search logic.
       Model model = ModelFactory.getModel();
 
-      // 3. Basic validation of search input.
-      if (searchString == null || searchString.trim().isEmpty()) {
-        // If the user didn't enter anything, set an error message to be displayed on the result page.
-        request.setAttribute("errorMessage", "Please enter a search term.");
+      // 3. Dispatch operation and place data into request attributes for JSP rendering.
+      List<String> columnNames = model.getColumnNames();
+      request.setAttribute("columnNames", columnNames);
+      request.setAttribute("operation", operation);
+
+      if ("oldest".equalsIgnoreCase(operation)) {
+        ArrayList<ArrayList<String>> oldestResult = new ArrayList<>();
+        ArrayList<String> oldestPerson = model.findOldestPerson();
+        if (!oldestPerson.isEmpty()) {
+          oldestResult.add(oldestPerson);
+        }
+        request.setAttribute("results", oldestResult);
+      } else if ("countByPlace".equalsIgnoreCase(operation)) {
+        if (searchString == null || searchString.trim().isEmpty()) {
+          request.setAttribute("errorMessage", "Please enter a city for Count By Place.");
+        } else {
+          int count = model.countPeopleByCity(searchString);
+          request.setAttribute("resultMessage", "People living in " + searchString + ": " + count);
+          request.setAttribute("results", new ArrayList<ArrayList<String>>());
+        }
       } else {
-        // 4. Perform the search and store the results in a request attribute.
-        // This makes the 'result' list accessible to the JSP page.
-        List<String> searchResult = model.searchFor(searchString);
-        request.setAttribute("result", searchResult);
+        if (searchString == null || searchString.trim().isEmpty()) {
+          request.setAttribute("errorMessage", "Please enter a search term.");
+        } else {
+          ArrayList<ArrayList<String>> searchResult = model.searchFor(searchString);
+          request.setAttribute("results", searchResult);
+        }
       }
 
       // 5. Forward the request to the JSP page for display.

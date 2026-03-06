@@ -1,4 +1,5 @@
 <%@ page import="java.util.List" %>
+<%@ page import="uk.ac.ucl.model.Column" %>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 
 <html>
@@ -19,21 +20,56 @@
   <%
     }
   %>
-  <ul>
-    <%
-      List<String> patients = (List<String>) request.getAttribute("patientNames");
-      if (patients != null)
-      {
-        for (String patient : patients)
+  <%
+    List<String> columnNames = (List<String>) request.getAttribute("columnsNames");
+    List<Column> columns = (List<Column>) request.getAttribute("columns");
+
+    if (columnNames != null && !columnNames.isEmpty() && columns != null && !columns.isEmpty())
+    {
+      int rowCount = columns.get(0).getSize();
+  %>
+  <table>
+    <thead>
+      <tr>
+        <%
+          for (String columnName : columnNames)
+          {
+        %>
+        <th><%= columnName %></th>
+        <%
+          }
+        %>
+      </tr>
+    </thead>
+    <tbody>
+      <%
+        for (int rowIndex = 0; rowIndex < rowCount; rowIndex++)
         {
-          String href = "dummypage.html";
-    %>
-    <li><a href="<%=href%>"><%=patient%></a>
-    </li>
-    <%  }
-      }
-    %>
-  </ul>
+      %>
+      <tr>
+        <%
+          for (Column column : columns)
+          {
+        %>
+        <td><%= column.getRowValue(rowIndex) %></td>
+        <%
+          }
+        %>
+      </tr>
+      <%
+        }
+      %>
+    </tbody>
+  </table>
+  <%
+    }
+    else
+    {
+  %>
+    <p>No patient data available.</p>
+  <%
+    }
+  %>
 </div>
 <jsp:include page="/footer.jsp"/>
 </body>

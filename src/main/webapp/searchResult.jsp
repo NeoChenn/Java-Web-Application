@@ -1,4 +1,5 @@
 <%@ page import="java.util.List" %>
+<%@ page import="java.util.ArrayList" %>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 
 <html>
@@ -12,28 +13,65 @@
   <h1>Search Result</h1>
   <%
     String errorMessage = (String) request.getAttribute("errorMessage");
+    String resultMessage = (String) request.getAttribute("resultMessage");
     if (errorMessage != null)
     {
   %>
       <p style="color: red;"><%= errorMessage %></p>
   <%
     }
-    List<String> patients = (List<String>) request.getAttribute("result");
-    if (patients != null && patients.size() != 0)
+    if (resultMessage != null)
+    {
+  %>
+      <p><%= resultMessage %></p>
+  <%
+    }
+    List<String> columnNames = (List<String>) request.getAttribute("columnNames");
+    ArrayList<ArrayList<String>> results = (ArrayList<ArrayList<String>>) request.getAttribute("results");
+    if (results != null && results.size() != 0)
     {
     %>
-    <ul>
-      <%
-        for (String patient : patients)
-        {
-      %>
-      <li><%=patient%></li>
-     <% }
-    } else if (errorMessage == null)
+    <table>
+      <thead>
+        <tr>
+          <%
+            if (columnNames != null)
+            {
+              for (String columnName : columnNames)
+              {
+          %>
+          <th><%= columnName %></th>
+          <%
+              }
+            }
+          %>
+        </tr>
+      </thead>
+      <tbody>
+        <%
+          for (ArrayList<String> row : results)
+          {
+        %>
+        <tr>
+          <%
+            for (String value : row)
+            {
+          %>
+          <td><%= value %></td>
+          <%
+            }
+          %>
+        </tr>
+        <%
+          }
+        %>
+      </tbody>
+    </table>
+     <% 
+    } else if (errorMessage == null && resultMessage == null)
     {%>
       <p>Nothing found</p>
   <%}%>
-  </ul>
 </div>
 <jsp:include page="/footer.jsp"/>
 </body>

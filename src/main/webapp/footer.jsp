@@ -1,4 +1,4 @@
 <div class="links">
-  <p>The footer</p>
+  <p>Java Web Application</p>
   <div class="clearBoth"></div>
 </div>

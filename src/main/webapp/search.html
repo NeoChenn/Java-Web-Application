@@ -7,6 +7,11 @@
 <div class="main">
   <h1>Search</h1>
   <form method="GET" action="/runsearch">
+    <select name="operation">
+      <option value="search">Keyword Search</option>
+      <option value="oldest">Find Oldest Person</option>
+      <option value="countByPlace">Count By City</option>
+    </select>
     <input type="text" name="searchstring" placeholder="Enter search keyword here"/>
     <input type="submit" value="Search"/>
   </form>

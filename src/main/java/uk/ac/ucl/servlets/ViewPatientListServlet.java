@@ -7,10 +7,12 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import uk.ac.ucl.model.Column;
 import uk.ac.ucl.model.Model;
 import uk.ac.ucl.model.ModelFactory;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -44,11 +46,13 @@ public class ViewPatientListServlet extends HttpServlet
       Model model = ModelFactory.getModel();
 
       // 2. Retrieve the list of patient names from the model.
-      List<String> patientNames = model.getPatientNames();
+      List<String> columnNames = model.getColumnNames();
+      List<Column> columns = model.getColumns();
 
       // 3. Add the data to the request object.
       // This makes the 'patientNames' list accessible to the JSP page for rendering.
-      request.setAttribute("patientNames", patientNames);
+      request.setAttribute("columnsNames", columnNames);
+      request.setAttribute("columns", columns);
 
       // 4. Invoke the JSP for display.
       // RequestDispatcher.forward() is used to send the request/response objects to another resource (JSP).
