@@ -5,20 +5,27 @@ import java.util.List;
 
 public class DataFrame {
     private List<Column> columns = new ArrayList<>();
-    final static private int BIRTHDATE_COLUMN_INDEX = 1; 
-    final static private int CITY_COLUMN_INDEX = 17;
-    final static private int STATE_COLUMN_INDEX = 18;
 
-    public int getBirthDateColumnIndex() {
-        return BIRTHDATE_COLUMN_INDEX;
+    public int getColumnIndex(String columnName) {
+        if (columnName == null || columnName.isBlank()) {
+            return -1;
+        }
+
+        for (int index = 0; index < columns.size(); index++) {
+            Column column = columns.get(index);
+            if (columnName.equalsIgnoreCase(column.getName())) {
+                return index;
+            }
+        }
+        return -1;
     }
 
-    public int getCityColumnIndex() {
-        return CITY_COLUMN_INDEX;
-    }
-
-    public int getStateColumnIndex() {
-        return STATE_COLUMN_INDEX;
+    public Column getColumnByName(String columnName) {
+        int index = getColumnIndex(columnName);
+        if (index == -1) {
+            return null;
+        }
+        return columns.get(index);
     }
 
     public List<Column> getColumns() {
@@ -50,7 +57,7 @@ public class DataFrame {
                 return column.getRowValue(rowIndex);
             }
         }
-        return null; // or throw an exception if column not found
+        return null;
     }
 
     public void putValue(String columnName, int rowIndex, String value) {
@@ -60,7 +67,6 @@ public class DataFrame {
                 return;
             }
         }
-        // Optionally, throw an exception if column not found
     }
 
     public void addValue(String columnName, String value) {
@@ -70,6 +76,5 @@ public class DataFrame {
                 return;
             }
         }
-        // Optionally, throw an exception if column not found
     }
 }

@@ -13,11 +13,28 @@
   <h2>Patients:</h2>
   <%
     String errorMessage = (String) request.getAttribute("errorMessage");
+    String message = (String) request.getAttribute("message");
+    String messageType = (String) request.getAttribute("messageType");
     if (errorMessage != null)
     {
   %>
       <p style="color: red;"><%= errorMessage %></p>
   <%
+    }
+    if (message != null)
+    {
+      if ("success".equalsIgnoreCase(messageType))
+      {
+  %>
+      <p style="color: green;"><%= message %></p>
+  <%
+      }
+      else
+      {
+  %>
+      <p style="color: red;"><%= message %></p>
+  <%
+      }
     }
   %>
   <%
@@ -31,6 +48,7 @@
   <table>
     <thead>
       <tr>
+        <th>ROW_INDEX</th>
         <%
           for (String columnName : columnNames)
           {
@@ -47,6 +65,7 @@
         {
       %>
       <tr>
+        <td><%= rowIndex %></td>
         <%
           for (Column column : columns)
           {
@@ -70,6 +89,58 @@
   <%
     }
   %>
+
+  <h3>Add New Row</h3>
+  <form method="post" action="${pageContext.request.contextPath}/patientCrud">
+    <input type="hidden" name="action" value="add"/>
+    <%
+      if (columnNames != null)
+      {
+        for (int columnIndex = 0; columnIndex < columnNames.size(); columnIndex++)
+        {
+    %>
+    <label><%= columnNames.get(columnIndex) %></label>
+    <input type="text" name="addValue_<%= columnIndex %>"/>
+    <%
+        }
+      }
+    %>
+    <button type="submit">Add Row</button>
+  </form>
+
+  <h3>Edit Existing Row</h3>
+  <form method="post" action="${pageContext.request.contextPath}/patientCrud">
+    <input type="hidden" name="action" value="edit"/>
+    <label>Row Index</label>
+    <input type="number" name="rowIndex" min="0" required/>
+    <%
+      if (columnNames != null)
+      {
+        for (int columnIndex = 0; columnIndex < columnNames.size(); columnIndex++)
+        {
+    %>
+    <label><%= columnNames.get(columnIndex) %></label>
+    <input type="text" name="editValue_<%= columnIndex %>"/>
+    <%
+        }
+      }
+    %>
+    <button type="submit">Update Row</button>
+  </form>
+
+  <h3>Delete Row</h3>
+  <form method="post" action="${pageContext.request.contextPath}/patientCrud">
+    <input type="hidden" name="action" value="delete"/>
+    <label>Row Index</label>
+    <input type="number" name="rowIndex" min="0" required/>
+    <button type="submit">Delete Row</button>
+  </form>
+
+  <h3>Save Data</h3>
+  <form method="post" action="${pageContext.request.contextPath}/patientCrud">
+    <input type="hidden" name="action" value="saveJson"/>
+    <button type="submit">Save to JSON</button>
+  </form>
 </div>
 <jsp:include page="/footer.jsp"/>
 </body>

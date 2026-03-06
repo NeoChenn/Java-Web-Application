@@ -14,119 +14,89 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * The SearchServlet handles HTTP requests for performing patient searches.
- * It is mapped to the URL "/runsearch".
- *
- * This servlet demonstrates:
- * 1. Handling both GET and POST requests.
- * 2. Interacting with a Model via a Factory pattern.
- * 3. Input validation.
- * 4. Error handling and forwarding to error pages.
- * 5. Request-scoped attribute passing to JSPs for rendering results.
- */
 @WebServlet("/runsearch")
 public class SearchServlet extends HttpServlet {
+  private static final String OP_SEARCH = "search";
+  private static final String OP_OLDEST = "oldest";
+  private static final String OP_YOUNGEST = "youngest";
+  private static final String OP_COUNT_BY_CITY = "countbycity";
+  private static final String OP_COUNT_BY_STATE = "countbystate";
 
-  /**
-   * Handles HTTP GET requests.
-   *
-   * By calling doPost, this allows search results to be bookmarked and refreshed
-   * (since many browsers default to GET for URL-based navigation).
-   *
-   * @param request  the HttpServletRequest object that contains the request the
-   *                 client has made of the servlet
-   * @param response the HttpServletResponse object that contains the response the
-   *                 servlet sends to the client
-   * @throws ServletException if the request for the GET could not be handled
-   * @throws IOException      if an input or output error is detected when the
-   *                          servlet handles the GET request
-   */
   protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
     doPost(request, response);
   }
 
-  /**
-   * Handles HTTP POST requests.
-   * This is where the core search logic resides.
-   *
-   * @param request  the HttpServletRequest object that contains the request the
-   *                 client has made of the servlet
-   * @param response the HttpServletResponse object that contains the response the
-   *                 servlet sends to the client
-   * @throws ServletException if the request for the POST could not be handled
-   * @throws IOException      if an input or output error is detected when the
-   *                          servlet handles the POST request
-   */
   protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-    // 1. Retrieve request parameters.
     String searchString = request.getParameter("searchstring");
     String operation = request.getParameter("operation");
-    if (operation == null || operation.isBlank()) {
-      operation = "search";
+    String normalizedOperation = operation == null ? OP_SEARCH : operation.trim().toLowerCase();
+    if (normalizedOperation.isBlank()) {
+      normalizedOperation = OP_SEARCH;
     }
 
     try {
-      // 2. Get the singleton instance of the Model.
-      // The Model handles the actual data processing and search logic.
       Model model = ModelFactory.getModel();
-
-      // 3. Dispatch operation and place data into request attributes for JSP
-      // rendering.
       List<String> columnNames = model.getColumnNames();
       request.setAttribute("columnNames", columnNames);
-      request.setAttribute("operation", operation);
+      request.setAttribute("operation", normalizedOperation);
 
-      if ("oldest".equalsIgnoreCase(operation)) {
-        ArrayList<ArrayList<String>> oldestResult = new ArrayList<>();
-        ArrayList<String> oldestPerson = model.findOldestPerson();
-        if (!oldestPerson.isEmpty()) {
-          oldestResult.add(oldestPerson);
-        }
-        request.setAttribute("results", oldestResult);
-      } else if ("youngest".equalsIgnoreCase(operation)) {
-        ArrayList<ArrayList<String>> youngestResult = new ArrayList<>();
-        ArrayList<String> youngestPerson = model.findYoungestPerson();
-        if (!youngestPerson.isEmpty()) {
-          youngestResult.add(youngestPerson);
-        }
-        request.setAttribute("results", youngestResult);
-      } else if ("countByCity".equalsIgnoreCase(operation)) {
-        if (searchString == null || searchString.trim().isEmpty()) {
-          request.setAttribute("errorMessage", "Please enter a city for Count By City.");
-        } else {
-          int count = model.countPeopleByCity(searchString);
-          request.setAttribute("resultMessage", "People living in " + searchString + ": " + count);
-          request.setAttribute("results", new ArrayList<ArrayList<String>>());
-        }
-      } else if ("countByState".equalsIgnoreCase(operation)) {
-        if (searchString == null || searchString.trim().isEmpty()) {
-          request.setAttribute("errorMessage", "Please enter a state for Count By State.");
-        } else {
-          int count = model.countPeopleByState(searchString);
-          request.setAttribute("resultMessage", "People living in state " + searchString + ": " + count);
-          request.setAttribute("results", new ArrayList<ArrayList<String>>());
-        }
-      } else {
-        if (searchString == null || searchString.trim().isEmpty()) {
-          request.setAttribute("errorMessage", "Please enter a search term.");
-        } else {
-          ArrayList<ArrayList<String>> searchResult = model.searchFor(searchString);
-          request.setAttribute("results", searchResult);
-        }
+      switch (normalizedOperation) {
+        case OP_OLDEST:
+          ArrayList<ArrayList<String>> oldestResult = new ArrayList<>();
+          ArrayList<String> oldestPerson = model.findOldestPerson();
+          if (!oldestPerson.isEmpty()) {
+            oldestResult.add(oldestPerson);
+          }
+          request.setAttribute("results", oldestResult);
+          break;
+
+        case OP_YOUNGEST:
+          ArrayList<ArrayList<String>> youngestResult = new ArrayList<>();
+          ArrayList<String> youngestPerson = model.findYoungestPerson();
+          if (!youngestPerson.isEmpty()) {
+            youngestResult.add(youngestPerson);
+          }
+          request.setAttribute("results", youngestResult);
+          break;
+
+        case OP_COUNT_BY_CITY:
+        case "countbyplace":
+          if (searchString == null || searchString.trim().isEmpty()) {
+            request.setAttribute("errorMessage", "Please enter a city for Count By City.");
+          } else {
+            int countByCity = model.countPeopleByCity(searchString);
+            request.setAttribute("resultMessage", "People living in " + searchString.trim() + ": " + countByCity);
+            request.setAttribute("results", new ArrayList<ArrayList<String>>());
+          }
+          break;
+
+        case OP_COUNT_BY_STATE:
+          if (searchString == null || searchString.trim().isEmpty()) {
+            request.setAttribute("errorMessage", "Please enter a state for Count By State.");
+          } else {
+            int countByState = model.countPeopleByState(searchString);
+            request.setAttribute("resultMessage",
+                "People living in state " + searchString.trim() + ": " + countByState);
+            request.setAttribute("results", new ArrayList<ArrayList<String>>());
+          }
+          break;
+
+        case OP_SEARCH:
+        default:
+          if (searchString == null || searchString.trim().isEmpty()) {
+            request.setAttribute("errorMessage", "Please enter a search term.");
+          } else {
+            ArrayList<ArrayList<String>> searchResult = model.searchFor(searchString);
+            request.setAttribute("results", searchResult);
+          }
+          break;
       }
 
-      // 5. Forward the request to the JSP page for display.
-      // RequestDispatcher.forward() is used to send the request/response objects to
-      // another resource (JSP).
       ServletContext context = getServletContext();
       RequestDispatcher dispatch = context.getRequestDispatcher("/searchResult.jsp");
       dispatch.forward(request, response);
 
     } catch (IOException e) {
-      // 6. Exception Handling.
-      // If there is an issue loading the model or data, log the error and forward to
-      // a dedicated error page.
       request.setAttribute("errorMessage", "Error loading data: " + e.getMessage());
       ServletContext context = getServletContext();
       RequestDispatcher dispatch = context.getRequestDispatcher("/error.jsp");

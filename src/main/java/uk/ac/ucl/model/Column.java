@@ -34,4 +34,8 @@ public class Column {
         rows.set(index, value);
     }
 
+    public void removeRowValue(int index) {
+        rows.remove(index);
+    }
+
 }
