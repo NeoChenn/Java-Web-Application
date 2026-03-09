@@ -4,7 +4,6 @@
 
 <html>
 <head>
-  <jsp:include page="/meta.jsp"/>
   <title>Patient Data App</title>
 </head>
 <body>
@@ -18,7 +17,7 @@
     if (errorMessage != null)
     {
   %>
-      <p style="color: red;"><%= errorMessage %></p>
+      <p><%= errorMessage %></p>
   <%
     }
     if (message != null)
@@ -26,13 +25,13 @@
       if ("success".equalsIgnoreCase(messageType))
       {
   %>
-      <p style="color: green;"><%= message %></p>
+        <p><%= message %></p>
   <%
       }
       else
       {
   %>
-      <p style="color: red;"><%= message %></p>
+        <p><%= message %></p>
   <%
       }
     }

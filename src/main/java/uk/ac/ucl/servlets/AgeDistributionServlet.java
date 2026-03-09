@@ -23,7 +23,8 @@ public class AgeDistributionServlet extends HttpServlet {
             throws ServletException, IOException {
         try {
             Model model = ModelFactory.getModel();
-            LinkedHashMap<String, Integer> distribution = model.getAgeDistributionByDecade();
+            LinkedHashMap<String, Integer> distribution = model.getAgeDistributionService()
+                    .getAgeDistributionByDecade();
 
             ObjectMapper objectMapper = new ObjectMapper();
             String labelsJson = objectMapper.writeValueAsString(new ArrayList<>(distribution.keySet()));

@@ -4,7 +4,6 @@
 
 <html>
 <head>
-  <jsp:include page="/meta.jsp"/>
   <title>Patient Data App</title>
 </head>
 <body>
@@ -17,7 +16,7 @@
     if (errorMessage != null)
     {
   %>
-      <p style="color: red;"><%= errorMessage %></p>
+      <p><%= errorMessage %></p>
   <%
     }
     if (resultMessage != null)

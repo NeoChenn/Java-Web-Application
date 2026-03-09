@@ -6,6 +6,8 @@ import java.io.IOException;
 import java.io.Reader;
 import java.io.Writer;
 import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
@@ -13,6 +15,7 @@ import org.apache.commons.csv.CSVPrinter;
 import org.apache.commons.csv.CSVRecord;
 
 public class DataLoader {
+    private static final Logger LOGGER = Logger.getLogger(DataLoader.class.getName());
 
     public static DataFrame loadData(String filePath) {
 
@@ -23,7 +26,7 @@ public class DataLoader {
 
             List<CSVRecord> records = csvParser.getRecords();
             if (records.isEmpty()) {
-                System.out.println("CSV file is empty");
+                LOGGER.warning("CSV file is empty: " + filePath);
                 return dataFrame;
             }
 
@@ -36,7 +39,7 @@ public class DataLoader {
                 dataFrame.addColumn(column);
             }
         } catch (IOException e) {
-            e.printStackTrace();
+            LOGGER.log(Level.SEVERE, "Failed to load CSV data from " + filePath, e);
         }
         return dataFrame;
     }

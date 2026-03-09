@@ -2,7 +2,6 @@
 
 <html>
   <head>
-    <jsp:include page="/meta.jsp" />
     <title>Age Distribution</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   </head>

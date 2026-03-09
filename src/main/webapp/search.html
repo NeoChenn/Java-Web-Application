@@ -1,26 +1,40 @@
 <html>
   <head>
-    <link rel="stylesheet" type="text/css" href="styles.css" />
     <title>Patient Data App</title>
   </head>
   <body>
-    <div class="main">
-      <h1>Search</h1>
-      <form method="GET" action="/runsearch">
-        <select name="operation">
-          <option value="search">Keyword Search</option>
-          <option value="oldest">Find Oldest Person</option>
-          <option value="youngest">Find Youngest Person</option>
-          <option value="countbycity">Count By City</option>
-          <option value="countbystate">Count By State</option>
-        </select>
-        <input
-          type="text"
-          name="searchstring"
-          placeholder="Enter search keyword here"
-        />
-        <input type="submit" value="Search" />
-      </form>
-    </div>
+    <h1>Search</h1>
+
+    <h3>Keyword Search</h3>
+    <form method="GET" action="runsearch">
+      <input
+        type="text"
+        name="searchstring"
+        placeholder="Enter search keyword here"
+      />
+      <input type="submit" value="Search" />
+    </form>
+
+    <h3>Find Oldest Person</h3>
+    <form method="GET" action="oldestPerson">
+      <input type="submit" value="Find Oldest Person" />
+    </form>
+
+    <h3>Find Youngest Person</h3>
+    <form method="GET" action="youngestPerson">
+      <input type="submit" value="Find Youngest Person" />
+    </form>
+
+    <h3>Count By City</h3>
+    <form method="GET" action="countByCity">
+      <input type="text" name="searchstring" placeholder="Enter city" />
+      <input type="submit" value="Count By City" />
+    </form>
+
+    <h3>Count By State</h3>
+    <form method="GET" action="countByState">
+      <input type="text" name="searchstring" placeholder="Enter state" />
+      <input type="submit" value="Count By State" />
+    </form>
   </body>
 </html>
